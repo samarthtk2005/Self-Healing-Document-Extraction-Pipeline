@@ -1,0 +1,17 @@
+{
+  "steps": [
+    {
+      "raw_ocr": "ACME OFFICE SUPPLY AOS-1001 2026-12-01 TOTAL 27.00",
+      "draft": {
+        "vendor": "Acme Office Supply",
+        "invoice_number": "AOS-1001",
+        "date": "2026-12-01",
+        "currency": "USD",
+        "line_items": [{ "description": "Paper", "amount": "25.00" }],
+        "subtotal": "25.00",
+        "tax": "2.00",
+        "total": "27.00"
+      }
+    }
+  ]
+}

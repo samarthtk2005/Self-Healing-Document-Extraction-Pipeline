@@ -1,0 +1,128 @@
+[
+  {
+    "name": "sample-clean",
+    "initially_invalid": false,
+    "expected_invoice": {
+      "vendor": "Acme Office Supply",
+      "invoice_number": "AOS-1001",
+      "date": "2026-12-01",
+      "currency": "USD",
+      "line_items": [{ "description": "Paper", "amount": "25.00" }],
+      "subtotal": "25.00",
+      "tax": "2.00",
+      "total": "27.00"
+    },
+    "steps": [
+      {
+        "raw_ocr": "ACME OFFICE SUPPLY AOS-1001 2026-12-01 TOTAL 27.00",
+        "draft": {
+          "vendor": "Acme Office Supply",
+          "invoice_number": "AOS-1001",
+          "date": "2026-12-01",
+          "currency": "USD",
+          "line_items": [{ "description": "Paper", "amount": "25.00" }],
+          "subtotal": "25.00",
+          "tax": "2.00",
+          "total": "27.00"
+        }
+      }
+    ]
+  },
+  {
+    "name": "sample-healed",
+    "initially_invalid": true,
+    "expected_invoice": {
+      "vendor": "Northwind Parts",
+      "invoice_number": "NP-2042",
+      "date": "2026-12-02",
+      "currency": "USD",
+      "line_items": [{ "description": "Valve", "amount": "40.00" }],
+      "subtotal": "40.00",
+      "tax": "3.20",
+      "total": "43.20"
+    },
+    "steps": [
+      {
+        "raw_ocr": "NORTHWIND PARTS NP-2042 TOTAL 48.20",
+        "draft": {
+          "vendor": "Northwind Parts",
+          "invoice_number": "NP-2042",
+          "date": "2026-12-02",
+          "currency": "USD",
+          "line_items": [{ "description": "Valve", "amount": "40.00" }],
+          "subtotal": "40.00",
+          "tax": "3.20",
+          "total": "48.20"
+        }
+      },
+      {
+        "raw_ocr": "NORTHWIND PARTS NP-2042 TOTAL 43.20",
+        "draft": {
+          "vendor": "Northwind Parts",
+          "invoice_number": "NP-2042",
+          "date": "2026-12-02",
+          "currency": "USD",
+          "line_items": [{ "description": "Valve", "amount": "40.00" }],
+          "subtotal": "40.00",
+          "tax": "3.20",
+          "total": "43.20"
+        }
+      }
+    ]
+  },
+  {
+    "name": "sample-dlq",
+    "initially_invalid": true,
+    "expected_invoice": {
+      "vendor": "Contoso Market",
+      "invoice_number": "CM-777",
+      "date": "2026-12-03",
+      "currency": "USD",
+      "line_items": [{ "description": "Coffee", "amount": "12.00" }],
+      "subtotal": "12.00",
+      "tax": "0.96",
+      "total": "12.96"
+    },
+    "steps": [
+      {
+        "raw_ocr": "CONTOSO MARKET CM-777 TOTAL 19.96",
+        "draft": {
+          "vendor": "Contoso Market",
+          "invoice_number": "CM-777",
+          "date": "2026-12-03",
+          "currency": "USD",
+          "line_items": [{ "description": "Coffee", "amount": "12.00" }],
+          "subtotal": "12.00",
+          "tax": "0.96",
+          "total": "19.96"
+        }
+      },
+      {
+        "raw_ocr": "CONTOSO MARKET CM-777 TOTAL 18.96",
+        "draft": {
+          "vendor": "Contoso Market",
+          "invoice_number": "CM-777",
+          "date": "2026-12-03",
+          "currency": "USD",
+          "line_items": [{ "description": "Coffee", "amount": "12.00" }],
+          "subtotal": "12.00",
+          "tax": "0.96",
+          "total": "18.96"
+        }
+      },
+      {
+        "raw_ocr": "CONTOSO MARKET CM-777 TOTAL 17.96",
+        "draft": {
+          "vendor": "Contoso Market",
+          "invoice_number": "CM-777",
+          "date": "2026-12-03",
+          "currency": "USD",
+          "line_items": [{ "description": "Coffee", "amount": "12.00" }],
+          "subtotal": "12.00",
+          "tax": "0.96",
+          "total": "17.96"
+        }
+      }
+    ]
+  }
+]

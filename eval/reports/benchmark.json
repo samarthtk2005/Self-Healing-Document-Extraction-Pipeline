@@ -1,0 +1,168 @@
+{
+  "generated_at": "2026-12-21T09:56:35.710Z",
+  "benchmark": "offline deterministic simulation; no external model calls",
+  "simulated_pricing": {
+    "input_usd_per_million_tokens": 0.15,
+    "output_usd_per_million_tokens": 0.6
+  },
+  "reports": [
+    {
+      "dataset": "sample",
+      "document_count": 3,
+      "baseline": {
+        "autoApproved": 1,
+        "healedApproved": 0,
+        "dlq": 2,
+        "caughtInvalidDocuments": 2,
+        "inputTokens": 900,
+        "outputTokens": 360,
+        "totalTokens": 1260,
+        "simulatedCostUsd": 0.000351,
+        "correctlyApproved": 1,
+        "approvedOutputCorrectRate": 1,
+        "p50LatencyMs": 4.761,
+        "p95LatencyMs": 18.986,
+        "approvalRate": 0.3333,
+        "autoApprovalRate": 0.3333,
+        "healedRate": 0,
+        "errorCatchRate": 1
+      },
+      "self_healing": {
+        "autoApproved": 1,
+        "healedApproved": 1,
+        "dlq": 1,
+        "caughtInvalidDocuments": 2,
+        "inputTokens": 1800,
+        "outputTokens": 720,
+        "totalTokens": 2520,
+        "simulatedCostUsd": 0.000702,
+        "correctlyApproved": 2,
+        "approvedOutputCorrectRate": 1,
+        "p50LatencyMs": 0.9,
+        "p95LatencyMs": 1.366,
+        "approvalRate": 0.6667,
+        "autoApprovalRate": 0.3333,
+        "healedRate": 0.3333,
+        "errorCatchRate": 1
+      }
+    },
+    {
+      "dataset": "synthetic",
+      "document_count": 100,
+      "baseline": {
+        "autoApproved": 65,
+        "healedApproved": 0,
+        "dlq": 35,
+        "caughtInvalidDocuments": 35,
+        "inputTokens": 30000,
+        "outputTokens": 12000,
+        "totalTokens": 42000,
+        "simulatedCostUsd": 0.0117,
+        "correctlyApproved": 65,
+        "approvedOutputCorrectRate": 1,
+        "p50LatencyMs": 0.128,
+        "p95LatencyMs": 0.496,
+        "approvalRate": 0.65,
+        "autoApprovalRate": 0.65,
+        "healedRate": 0,
+        "errorCatchRate": 1
+      },
+      "self_healing": {
+        "autoApproved": 65,
+        "healedApproved": 25,
+        "dlq": 10,
+        "caughtInvalidDocuments": 35,
+        "inputTokens": 43500,
+        "outputTokens": 17400,
+        "totalTokens": 60900,
+        "simulatedCostUsd": 0.016965,
+        "correctlyApproved": 90,
+        "approvedOutputCorrectRate": 1,
+        "p50LatencyMs": 0.143,
+        "p95LatencyMs": 2.301,
+        "approvalRate": 0.9,
+        "autoApprovalRate": 0.65,
+        "healedRate": 0.25,
+        "errorCatchRate": 1
+      }
+    }
+  ],
+  "chart_data": {
+    "sample": {
+      "labels": [
+        "Baseline",
+        "Self-Healing"
+      ],
+      "approval_rate": [
+        0.3333,
+        0.6667
+      ],
+      "auto_approval_rate": [
+        0.3333,
+        0.3333
+      ],
+      "healed_rate": [
+        0,
+        0.3333
+      ],
+      "error_catch_rate": [
+        1,
+        1
+      ],
+      "approved_output_correct_rate": [
+        1,
+        1
+      ],
+      "p50_latency_ms": [
+        4.761,
+        0.9
+      ],
+      "p95_latency_ms": [
+        18.986,
+        1.366
+      ],
+      "simulated_cost_usd": [
+        0.000351,
+        0.000702
+      ]
+    },
+    "synthetic": {
+      "labels": [
+        "Baseline",
+        "Self-Healing"
+      ],
+      "approval_rate": [
+        0.65,
+        0.9
+      ],
+      "auto_approval_rate": [
+        0.65,
+        0.65
+      ],
+      "healed_rate": [
+        0,
+        0.25
+      ],
+      "error_catch_rate": [
+        1,
+        1
+      ],
+      "approved_output_correct_rate": [
+        1,
+        1
+      ],
+      "p50_latency_ms": [
+        0.128,
+        0.143
+      ],
+      "p95_latency_ms": [
+        0.496,
+        2.301
+      ],
+      "simulated_cost_usd": [
+        0.0117,
+        0.016965
+      ]
+    }
+  }
+}

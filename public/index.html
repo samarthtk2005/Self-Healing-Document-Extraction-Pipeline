@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <title>Document Extraction Pipeline</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #17231d;
+        --muted: #64736a;
+        --line: #dce5dd;
+        --paper: #fff;
+        --wash: #f5f7f4;
+        --green: #176b48;
+        --green-dark: #105137;
+        --green-soft: #e7f3eb;
+        --red: #a63e36;
+        --red-soft: #fff0ed;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background: var(--wash);
+        color: var(--ink);
+      }
+
+      button, input { font: inherit; }
+      button { cursor: pointer; }
+
+      .shell {
+        width: min(1080px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 34px 0 56px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 36px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+        font-size: 18px;
+      }
+
+      .health {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .health-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #d59b37;
+      }
+
+      .health-dot.online { background: #2b9a64; }
+      .health-dot.offline { background: var(--red); }
+
+      .intro {
+        max-width: 720px;
+        margin-bottom: 28px;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 5vw, 46px);
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+
+      .intro p:last-child {
+        max-width: 620px;
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .metric, .panel {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--paper);
+      }
+
+      .metric { padding: 17px 18px; }
+      .metric-label { color: var(--muted); font-size: 12px; }
+      .metric-value {
+        display: block;
+        margin-top: 7px;
+        font-size: 25px;
+        font-weight: 760;
+        letter-spacing: -0.04em;
+      }
+
+      .panel { padding: 24px; }
+      .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 19px;
+        letter-spacing: -0.025em;
+      }
+
+      .subtext {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .upload-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      input[type="file"] {
+        min-width: min(100%, 300px);
+        flex: 1;
+        padding: 11px;
+        border: 1px dashed #b9c9bd;
+        border-radius: 10px;
+        background: #fbfcfa;
+        color: var(--muted);
+      }
+
+      input[type="file"]::file-selector-button {
+        margin-right: 12px;
+        padding: 8px 11px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .primary, .secondary {
+        min-height: 42px;
+        padding: 10px 15px;
+        border: 0;
+        border-radius: 9px;
+        font-weight: 720;
+      }
+
+      .primary { background: var(--green); color: white; }
+      .primary:hover { background: var(--green-dark); }
+      .primary:disabled { cursor: wait; opacity: 0.65; }
+      .secondary { background: var(--green-soft); color: var(--green-dark); }
+
+      .message {
+        min-height: 20px;
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .message.error { color: var(--red); }
+
+      #result { margin-top: 18px; }
+      .result-meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin: 18px 0;
+      }
+
+      .meta-item {
+        padding: 12px;
+        border-radius: 10px;
+        background: var(--wash);
+        overflow-wrap: anywhere;
+      }
+
+      .meta-label {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .meta-value { font-size: 13px; font-weight: 700; }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 9px;
+        border-radius: 999px;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .status.healed { background: #fff4d8; color: #825b13; }
+      .status.dlq { background: var(--red-soft); color: var(--red); }
+
+      .output-label {
+        margin: 18px 0 8px;
+        font-size: 12px;
+        font-weight: 750;
+      }
+
+      pre {
+        max-height: 420px;
+        overflow: auto;
+        margin: 0;
+        padding: 16px;
+        border-radius: 10px;
+        background: #17231d;
+        color: #e6f1e9;
+        font: 12px/1.6 "Cascadia Code", Consolas, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+
+      details { margin-top: 14px; }
+      summary { color: var(--green-dark); font-size: 13px; font-weight: 700; cursor: pointer; }
+      details pre { margin-top: 10px; }
+
+      .footer-note {
+        margin: 14px 2px 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 700px) {
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .result-meta { grid-template-columns: 1fr; }
+        .panel { padding: 18px; }
+        header { margin-bottom: 28px; }
+      }
+
+      @media (max-width: 420px) {
+        .shell { width: min(100% - 24px, 1080px); padding-top: 22px; }
+        .metrics { gap: 8px; }
+        .metric { padding: 13px; }
+        .metric-value { font-size: 21px; }
+        .panel-heading { display: block; }
+        .panel-heading .secondary { margin-top: 12px; }
+        .upload-row .primary { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header>
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">D</span>
+          <span>Document Pipeline</span>
+        </div>
+        <div class="health" role="status" aria-live="polite">
+          <span id="healthDot" class="health-dot"></span>
+          <span id="healthText">Checking API...</span>
+        </div>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">Automated extraction · verification · recovery</p>
+        <h1>Turn documents into verified data.</h1>
+        <p>Upload an invoice to extract its fields, validate totals, and automatically retry recoverable errors. Unresolved jobs are routed to the DLQ.</p>
+      </section>
+
+      <section class="metrics" aria-label="Pipeline metrics">
+        <article class="metric">
+          <span class="metric-label">Documents processed</span>
+          <strong id="metricTotal" class="metric-value">—</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Approval rate</span>
+          <strong id="metricApproval" class="metric-value">—</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Healed rate</span>
+          <strong id="metricHealed" class="metric-value">—</strong>
+        </article>
+        <article class="metric">
+          <span class="metric-label">Sent to DLQ</span>
+          <strong id="metricDlq" class="metric-value">—</strong>
+        </article>
+      </section>
+
+      <section class="panel" aria-labelledby="uploadTitle">
+        <div class="panel-heading">
+          <div>
+            <h2 id="uploadTitle">Process a document</h2>
+            <p class="subtext">Mock mode accepts a JSON fixture. With live OCR enabled, upload a raster image.</p>
+          </div>
+          <button id="refreshMetrics" class="secondary" type="button">Refresh metrics</button>
+        </div>
+        <form id="uploadForm">
+          <div class="upload-row">
+            <input id="documentFile" name="file" type="file" accept=".json,.avif,.bmp,.gif,.jpeg,.jpg,.png,.tif,.tiff,.webp,application/json,image/avif,image/bmp,image/gif,image/jpeg,image/png,image/tiff,image/webp" required>
+            <button id="submitButton" class="primary" type="submit">Extract and verify</button>
+          </div>
+        </form>
+        <p id="uploadMessage" class="message" aria-live="polite">Results appear here after processing.</p>
+      </section>
+
+      <section id="result" class="panel" aria-labelledby="resultTitle" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2 id="resultTitle">Latest result</h2>
+            <p class="subtext">Extraction output and verification details for this job.</p>
+          </div>
+          <span id="resultStatus" class="status"></span>
+        </div>
+        <div class="result-meta">
+          <div class="meta-item">
+            <span class="meta-label">Job ID</span>
+            <span id="resultJobId" class="meta-value"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Retry attempts</span>
+            <span id="resultAttempts" class="meta-value"></span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Processing time</span>
+            <span id="resultDuration" class="meta-value"></span>
+          </div>
+        </div>
+        <p class="output-label">Verified invoice data</p>
+        <pre id="invoiceOutput"></pre>
+        <details>
+          <summary>Show OCR, verification errors, and audit trail</summary>
+          <p class="output-label">OCR and verification</p>
+          <pre id="diagnosticOutput"></pre>
+          <p class="output-label">Audit events</p>
+          <pre id="auditOutput"></pre>
+        </details>
+      </section>
+      <p class="footer-note">This page displays results only; documents are processed automatically with no manual editing or review queue.</p>
+    </main>
+
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const form = byId("uploadForm");
+      const submitButton = byId("submitButton");
+      const message = byId("uploadMessage");
+
+      function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.classList.toggle("error", isError);
+      }
+
+      function percent(value) {
+        return `${(Number(value) * 100).toFixed(1)}%`;
+      }
+
+      async function refreshHealth() {
+        const dot = byId("healthDot");
+        const label = byId("healthText");
+        try {
+          const response = await fetch("/health", { cache: "no-store" });
+          if (!response.ok) throw new Error(`Health check returned ${response.status}`);
+          dot.className = "health-dot online";
+          label.textContent = "API online";
+        } catch (error) {
+          dot.className = "health-dot offline";
+          label.textContent = "API unavailable";
+          console.error(error);
+        }
+      }
+
+      async function refreshMetrics() {
+        try {
+          const response = await fetch("/metrics", { cache: "no-store" });
+          const metrics = await response.json();
+          if (!response.ok) throw new Error(metrics.error || `Metrics returned ${response.status}`);
+          byId("metricTotal").textContent = String(metrics.total_jobs);
+          byId("metricApproval").textContent = percent(metrics.approval_rate);
+          byId("metricHealed").textContent = percent(metrics.healed_rate);
+          byId("metricDlq").textContent = String(metrics.status_counts.DLQ_UNRESOLVABLE);
+        } catch (error) {
+          console.error(error);
+          showMessage(`Could not load metrics: ${error.message}`, true);
+        }
+      }
+
+      function renderJob(payload) {
+        const job = payload.job;
+        const status = byId("resultStatus");
+        status.textContent = job.status;
+        status.className = "status";
+        if (job.status === "HEALED_APPROVED") status.classList.add("healed");
+        if (job.status === "DLQ_UNRESOLVABLE") status.classList.add("dlq");
+        byId("resultJobId").textContent = job.job_id;
+        byId("resultAttempts").textContent = String(job.attempts);
+        byId("resultDuration").textContent = `${Number(job.processing_ms).toFixed(2)} ms`;
+        byId("invoiceOutput").textContent = JSON.stringify(job.final_json, null, 2);
+        byId("diagnosticOutput").textContent = JSON.stringify({
+          raw_ocr: job.raw_ocr,
+          verification_errors: job.verification_errors,
+        }, null, 2);
+        byId("auditOutput").textContent = JSON.stringify(payload.audit_events, null, 2);
+        byId("result").hidden = false;
+        byId("result").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!byId("documentFile").files.length) {
+          showMessage("Choose a document first.", true);
+          return;
+        }
+        submitButton.disabled = true;
+        submitButton.textContent = "Processing...";
+        showMessage("Extracting and verifying the document...");
+        try {
+          const response = await fetch("/jobs", {
+            method: "POST",
+            body: new FormData(form),
+          });
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || `Request failed with status ${response.status}`);
+          renderJob(payload);
+          showMessage(`Finished: ${payload.job.status}`);
+          await refreshMetrics();
+        } catch (error) {
+          showMessage(error.message || "The document could not be processed.", true);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Extract and verify";
+        }
+      });
+
+      byId("refreshMetrics").addEventListener("click", refreshMetrics);
+      void refreshHealth();
+      void refreshMetrics();
+    </script>
+  </body>
+</html>
